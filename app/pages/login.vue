@@ -6,6 +6,7 @@ import LoginForm from "~/components/auth/LoginForm.vue";
 import type { AuthSession } from "~/types/auth";
 
 const session = useState<AuthSession | null>("auth-session", () => null);
+const { logout } = useAuth();
 </script>
 
 <template>
@@ -42,7 +43,7 @@ const session = useState<AuthSession | null>("auth-session", () => null);
           <button
             type="button"
             class="mt-4 w-full rounded-xl border border-emerald-300 px-4 py-2 text-sm font-semibold text-emerald-700 transition-colors hover:bg-emerald-100 dark:border-emerald-800 dark:text-emerald-300 dark:hover:bg-emerald-900/40"
-            @click="session?.logout()"
+            @click="logout()"
           >
             Se déconnecter
           </button>

@@ -15,6 +15,5 @@ export interface AuthUser {
 
 export interface AuthSession {
   user: AuthUser;
-  logout: () => Promise<void>;
   token?: string;
 }

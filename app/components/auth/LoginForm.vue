@@ -14,15 +14,7 @@ const submitted = ref<boolean>(false);
 const submitting = ref<boolean>(false);
 const formError = ref<string | null>(null);
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-const emailError = computed(() => {
-  if (!submitted.value) return "";
-  if (!form.email) return "L'e-mail est requis.";
-  if (!EMAIL_PATTERN.test(form.email))
-    return "Entrez une adresse e-mail valide.";
-  return "";
-});
+const emailError = computed(() => validateEmail(form.email, submitted.value));
 
 const passwordError = computed(() => {
   if (!submitted.value) return "";
@@ -112,13 +104,12 @@ async function onSubmit() {
         Se souvenir de moi
       </label>
 
-      <a
-        href="#"
+      <NuxtLink
+        to="/passwordReset"
         class="shrink-0 text-sm font-medium text-brand-600 transition-colors hover:text-brand-500 dark:text-brand-400"
-        @click.prevent
       >
         Mot de passe oublié ?
-      </a>
+      </NuxtLink>
     </div>
 
     <button

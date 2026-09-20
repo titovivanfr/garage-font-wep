@@ -1,67 +1,87 @@
-import type { AuthSession, LoginCredentials } from "~/types/auth";
+import type { AuthSession, AuthUser, LoginCredentials } from "~/types/auth";
 import { AuthStatus } from "~/enums/authStatus";
 import { useState } from "#app";
 interface UseAuthReturn {
   login: (credentials: LoginCredentials) => Promise<void>;
   logout: () => Promise<void>;
-  fetchUser: () => Promise<void>;
+  fetchUser: (requestFetch?: typeof $fetch) => Promise<void>;
 }
 
 export function useAuth(): UseAuthReturn {
   const session = useState<AuthSession | null>("auth-session", () => null);
   const headers = {
     "X-Requested-With": "XMLHttpRequest",
-    "Content-Type": "application/json",
     Accept: "application/json",
   };
   const status = useState<AuthStatus>("auth-status", () => AuthStatus.Loading);
-  const fetchUser = async (): Promise<void> => {
+  const fetchUser = async (
+    requestFetch: typeof $fetch = $fetch,
+  ): Promise<void> => {
     try {
       status.value = AuthStatus.Loading;
-      const data = await $fetch<AuthSession>("/api/auth/user", {
+      const data = await requestFetch<
+        { user: AuthUser } & Partial<AuthSession>
+      >("/api/auth/user", {
         method: "GET",
         credentials: "include",
         headers,
       });
-      if (data) {
-        data.logout = logout;
-      }
-      session.value = data;
-      if (session.value) {
-        status.value = AuthStatus.Authenticated;
-      } else {
-        status.value = AuthStatus.Unauthenticated;
-      }
-      console.log("Fetched user:", session.value);
-      console.log("Statuis:", status.value);
+      session.value = data?.user ? { user: data.user } : null;
+      status.value = session.value
+        ? AuthStatus.Authenticated
+        : AuthStatus.Unauthenticated;
     } catch (error: unknown) {
-      const response = (error as { response?: { status?: number } } | null)
-        ?.response;
-      console.log("Error fetching user:", response?.status, error);
-      if (response?.status === 401) {
-        session.value = null;
-        status.value = AuthStatus.Unauthenticated;
+      session.value = null;
+      status.value = AuthStatus.Unauthenticated;
+      const statusCode =
+        (error as { response?: { status?: number }; statusCode?: number })
+          ?.response?.status ?? (error as { statusCode?: number })?.statusCode;
+      if (statusCode === 401) {
+        throw createError({
+          statusCode: 401,
+          statusMessage: "User is not authenticated (401)",
+        });
       } else {
-        session.value = null;
-        status.value = AuthStatus.Unauthenticated;
+        throw createError({
+          statusCode: statusCode ?? 500,
+          statusMessage: "Error fetching user",
+        });
       }
     }
   };
 
   const login = async (credentials: LoginCredentials): Promise<void> => {
     try {
-      const req = await $fetch<AuthSession>("/api/auth/login", {
-        method: "POST",
-        headers,
-        body: credentials,
+      await $fetch("/api/auth/csrf", {
+        method: "GET",
         credentials: "include",
       });
-      req.logout = logout;
-      session.value = req;
-      console.log("Logged in login in user:", session.value);
+      const xsrfCookie =
+        (import.meta.client &&
+          document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]*)/)?.[1]) ||
+        "";
+      const req = await $fetch<{ user?: AuthUser } & AuthSession>(
+        "/api/auth/login",
+        {
+          method: "POST",
+          headers: {
+            ...headers,
+            ...(xsrfCookie
+              ? { "X-XSRF-TOKEN": decodeURIComponent(xsrfCookie) }
+              : {}),
+          },
+          body: credentials,
+          credentials: "include",
+        },
+      );
+      session.value = req?.user
+        ? { user: req.user, token: req.token }
+        : { user: req as unknown as AuthUser };
     } catch (error) {
       const body = (error as { data?: { message?: string } })?.data;
-      throw new Error(body?.message ?? "E-mail ou mot de passe invalide.", {
+      throw createError({
+        statusCode: 400,
+        statusMessage: body?.message ?? "E-mail ou mot de passe invalide.",
         cause: error,
       });
     }
@@ -73,6 +93,7 @@ export function useAuth(): UseAuthReturn {
       credentials: "include",
     });
     session.value = null;
+    status.value = AuthStatus.Unauthenticated;
   };
   return {
     login,
