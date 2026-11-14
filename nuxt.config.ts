@@ -32,10 +32,9 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
-    public: {
-      backendBase: import.meta.env.BACKEND_API_BASE ?? "",
-      apiBase: (import.meta.env.BACKEND_API_BASE ?? "") + "/api",
-    },
+    backendBase: process.env.BACKEND_API_BASE ?? "",
+    apiBase: (process.env.BACKEND_API_BASE ?? "") + "/api",
+    public: {},
   },
 
   vite: {

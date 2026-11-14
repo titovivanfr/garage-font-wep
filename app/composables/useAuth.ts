@@ -17,8 +17,8 @@ export function useAuth(): UseAuthReturn {
   const fetchUser = async (
     requestFetch: typeof $fetch = $fetch,
   ): Promise<void> => {
+    status.value = AuthStatus.Loading;
     try {
-      status.value = AuthStatus.Loading;
       const data = await requestFetch<
         { user: AuthUser } & Partial<AuthSession>
       >("/api/auth/user", {
@@ -27,27 +27,12 @@ export function useAuth(): UseAuthReturn {
         headers,
       });
       session.value = data?.user ? { user: data.user } : null;
-      status.value = session.value
-        ? AuthStatus.Authenticated
-        : AuthStatus.Unauthenticated;
-    } catch (error: unknown) {
+    } catch {
       session.value = null;
-      status.value = AuthStatus.Unauthenticated;
-      const statusCode =
-        (error as { response?: { status?: number }; statusCode?: number })
-          ?.response?.status ?? (error as { statusCode?: number })?.statusCode;
-      if (statusCode === 401) {
-        throw createError({
-          statusCode: 401,
-          statusMessage: "User is not authenticated (401)",
-        });
-      } else {
-        throw createError({
-          statusCode: statusCode ?? 500,
-          statusMessage: "Error fetching user",
-        });
-      }
     }
+    status.value = session.value
+      ? AuthStatus.Authenticated
+      : AuthStatus.Unauthenticated;
   };
 
   const login = async (credentials: LoginCredentials): Promise<void> => {

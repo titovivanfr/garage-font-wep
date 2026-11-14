@@ -35,7 +35,7 @@ const { logout } = useAuth();
             Signed in as {{ session.user.email }}
           </h2>
           <p class="mt-1 text-sm text-emerald-700 dark:text-emerald-300/80">
-            Welcome back, {{ session.user.name }}.
+            Welcome back, {{ session.user.first_name }}.
           </p>
           <p class="mt-4 text-xs text-emerald-600/70 dark:text-emerald-400/60">
             Demo mode — no backend connected yet.

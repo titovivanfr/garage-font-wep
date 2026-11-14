@@ -8,9 +8,13 @@ export interface LoginCredentials {
 
 export interface AuthUser {
   id: string;
-  name: string;
+  first_name: string;
+  last_name: string;
   email: string;
+  phone: string | null;
   role: UserRole;
+  profile_image: string | null;
+  is_active: boolean;
 }
 
 export interface AuthSession {
