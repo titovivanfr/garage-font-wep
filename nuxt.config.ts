@@ -20,13 +20,6 @@ export default defineNuxtConfig({
     },
   },
 
-  components: [
-    {
-      path: "~/components",
-      pathPrefix: false,
-    },
-  ],
-
   routeRules: {
     "/": { redirect: "/login" },
   },
@@ -46,8 +39,4 @@ export default defineNuxtConfig({
   },
 
   modules: ["@nuxt/eslint"],
-  alias: {
-    utils: "./app/utils",
-    types: "./app/types",
-  },
 });

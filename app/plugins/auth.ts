@@ -1,5 +1,5 @@
-import { AuthStatus } from "~/enums/authStatus";
-import type { AuthSession, AuthUser } from "~/types/auth";
+import { AuthStatus } from "~/entities/auth/model/authStatus";
+import type { AuthSession, AuthUser } from "~/entities/auth/model/types";
 
 export default defineNuxtPlugin(async () => {
   const session = useState<AuthSession | null>("auth-session", () => null);
