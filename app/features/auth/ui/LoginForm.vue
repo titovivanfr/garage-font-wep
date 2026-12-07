@@ -16,7 +16,7 @@ async function onSubmit() {
   submitted.value = true; formError.value = null;
   if (emailError.value || passwordError.value) return;
   submitting.value = true;
-  try { await login(form); } catch (error) { formError.value = error instanceof Error ? error.message : "Une erreur est survenue. Veuillez réessayer."; } finally { submitting.value = false; }
+  try { await login(form); await navigateTo("/organizations"); } catch (error) { formError.value = error instanceof Error ? error.message : "Une erreur est survenue. Veuillez réessayer."; } finally { submitting.value = false; }
 }
 </script>
 

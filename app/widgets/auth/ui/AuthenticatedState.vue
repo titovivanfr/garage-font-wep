@@ -2,6 +2,7 @@
 import { Check } from "@lucide/vue";
 import { useAuth } from "~/entities/auth/model/useAuth";
 import type { AuthSession } from "~/entities/auth/model/types";
+import LogoutButton from "~/shared/ui/LogoutButton.vue";
 
 defineProps<{ session: AuthSession }>();
 const { logout } = useAuth();
@@ -13,6 +14,6 @@ const { logout } = useAuth();
     <h2 class="text-xl font-bold text-emerald-900 dark:text-emerald-100">Signed in as {{ session.user.email }}</h2>
     <p class="mt-1 text-sm text-emerald-700 dark:text-emerald-300/80">Welcome back, {{ session.user.first_name }}.</p>
     <p class="mt-4 text-xs text-emerald-600/70 dark:text-emerald-400/60">Demo mode — no backend connected yet.</p>
-    <button type="button" class="mt-4 w-full rounded-xl border border-emerald-300 px-4 py-2 text-sm font-semibold text-emerald-700 transition-colors hover:bg-emerald-100 dark:border-emerald-800 dark:text-emerald-300 dark:hover:bg-emerald-900/40" @click="logout()">Se déconnecter</button>
+    <LogoutButton class="mt-4 w-full" @click="logout" />
   </div>
 </template>

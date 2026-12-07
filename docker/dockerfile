@@ -2,7 +2,7 @@
 #   docker build --build-arg APP_ENV=production .
 ARG APP_ENV=development
 
-FROM node:26-alpine AS base
+FROM node:latest AS base
 
 WORKDIR /app
 
@@ -35,7 +35,7 @@ EXPOSE 3000
 CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
 
 # ---------- Production ----------
-FROM node:26-alpine AS production
+FROM node:alpine AS production
 
 WORKDIR /app
 
