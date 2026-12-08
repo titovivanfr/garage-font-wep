@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { Menu, X } from "@lucide/vue";
 import { useAuth } from "~/entities/auth/model/useAuth";
+import type { AuthSession } from "~/entities/auth/model/types";
+import { UserRole } from "~/entities/auth/model/userRole";
 import AppLogo from "~/shared/ui/AppLogo.vue";
 import { authNavigationLinks, type NavigationLink } from "~/widgets/navigation/model/authLinks";
 import LogoutButton from "~/shared/ui/LogoutButton.vue";
@@ -10,7 +12,19 @@ const props = withDefaults(defineProps<{ links?: NavigationLink[] }>(), {
 });
 
 const isOpen = ref(false);
+const session = useState<AuthSession | null>("auth-session", () => null);
 const { logout } = useAuth();
+const roleLabels: Record<UserRole, string> = {
+  [UserRole.OWNER]: "Propriétaire",
+  [UserRole.MANAGER]: "Manager",
+  [UserRole.EMPLOYEE]: "Employé",
+};
+const fullName = computed(() => {
+  const user = session.value?.user;
+  return user ? `${user.first_name} ${user.last_name}`.trim() : "Utilisateur";
+});
+const initials = computed(() => fullName.value.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase());
+const roleLabel = computed(() => session.value?.user.role ? roleLabels[session.value.user.role] : "Utilisateur");
 
 async function signOut() {
   isOpen.value = false;
@@ -48,6 +62,15 @@ async function signOut() {
       >
         <div class="mx-auto max-w-5xl">
           <AppLogo />
+          <div v-if="session" class="mt-10 flex items-center gap-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <div class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-100 text-sm font-bold text-brand-700 dark:bg-brand-950/70 dark:text-brand-300">
+              {{ initials }}
+            </div>
+            <div class="min-w-0">
+              <p class="truncate font-semibold text-zinc-900 dark:text-white">{{ fullName }}</p>
+              <p class="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">{{ roleLabel }}</p>
+            </div>
+          </div>
           <nav aria-label="Navigation principale" class="mt-12 space-y-2">
             <NuxtLink
               v-for="link in props.links"

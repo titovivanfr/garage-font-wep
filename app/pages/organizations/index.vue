@@ -9,6 +9,8 @@ import MobileBottomNav from "~/widgets/navigation/ui/MobileBottomNav.vue";
 interface Organization {
   id: string | number;
   name: string;
+  entity_type?: string;
+  legal_name?: string | null;
 }
 
 const session = useState<AuthSession | null>("auth-session", () => null);
@@ -43,6 +45,8 @@ if (!session.value) {
           v-for="organization in organizations"
           :id="organization.id"
           :key="organization.id"
+          :entity-type="organization.entity_type"
+          :legal-name="organization.legal_name"
           :name="organization.name"
         />
       </div>
