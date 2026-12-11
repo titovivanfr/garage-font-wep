@@ -1,36 +1,18 @@
 <script setup lang="ts">
 import { Menu, X } from "@lucide/vue";
-import { useAuth } from "~/entities/auth/model/useAuth";
-import type { AuthSession } from "~/entities/auth/model/types";
-import { UserRole } from "~/entities/auth/model/userRole";
 import AppLogo from "~/shared/ui/AppLogo.vue";
+import { useBurgerMenu } from "~/widgets/navigation/model/useBurgerMenu";
 import { authNavigationLinks, type NavigationLink } from "~/widgets/navigation/model/authLinks";
 import LogoutButton from "~/shared/ui/LogoutButton.vue";
 
-const props = withDefaults(defineProps<{ links?: NavigationLink[] }>(), {
+const props = withDefaults(defineProps<{ links?: NavigationLink[]; organizationTitle?: string }>(), {
   links: () => authNavigationLinks,
 });
 
-const isOpen = ref(false);
-const session = useState<AuthSession | null>("auth-session", () => null);
-const { logout } = useAuth();
-const roleLabels: Record<UserRole, string> = {
-  [UserRole.OWNER]: "Propriétaire",
-  [UserRole.MANAGER]: "Manager",
-  [UserRole.EMPLOYEE]: "Employé",
-};
-const fullName = computed(() => {
-  const user = session.value?.user;
-  return user ? `${user.first_name} ${user.last_name}`.trim() : "Utilisateur";
-});
-const initials = computed(() => fullName.value.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase());
-const roleLabel = computed(() => session.value?.user.role ? roleLabels[session.value.user.role] : "Utilisateur");
-
-async function signOut() {
-  isOpen.value = false;
-  await logout();
-  await navigateTo("/login");
-}
+const { isOpen, session, fullName, initials, roleLabel, navigationLinks, signOut } = useBurgerMenu(
+  () => props.links,
+  () => props.organizationTitle,
+);
 </script>
 
 <template>
@@ -73,7 +55,7 @@ async function signOut() {
           </div>
           <nav aria-label="Navigation principale" class="mt-12 space-y-2">
             <NuxtLink
-              v-for="link in props.links"
+              v-for="link in navigationLinks"
               :key="link.to"
               :to="link.to"
               class="block rounded-xl border border-zinc-200 bg-white px-4 py-3 text-base font-semibold text-zinc-700 shadow-sm transition-colors hover:border-brand-200 hover:bg-brand-50 hover:text-brand-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-brand-900 dark:hover:bg-brand-950/30 dark:hover:text-brand-400"

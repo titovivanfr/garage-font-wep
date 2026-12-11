@@ -1,21 +1,17 @@
 <script setup lang="ts">
-import { ArrowUpRight, Building2 } from "@lucide/vue";
+import { ArrowUpRight, Building2, CalendarDays, MapPin } from "@lucide/vue";
+import type { OrganizationCardData } from "~/entities/organization/model/types";
+import { useOrganizationCard } from "~/entities/organization/model/useOrganizationCard";
 
-const props = defineProps<{
-  id: string | number;
-  name: string;
-  entityType?: string;
-  legalName?: string | null;
-}>();
-
-const organizationPath = computed(() => `/organizations/${encodeURIComponent(String(props.id))}/garages`);
+const props = defineProps<OrganizationCardData>();
+const { path: organizationPath, displayName, address, createdAtLabel } = useOrganizationCard(() => props);
 </script>
 
 <template>
   <NuxtLink
     :to="organizationPath"
     external
-    :aria-labelledby="`organization-${id}`"
+    :aria-labelledby="`organization-${organizationId}`"
     class="group relative block min-h-44 overflow-hidden rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-brand-200 hover:shadow-xl hover:shadow-zinc-950/10 focus:outline-none focus:ring-2 focus:ring-brand-500/40 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-brand-900 dark:hover:shadow-black/30"
   >
     <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-400 via-brand-500 to-amber-300" />
@@ -26,25 +22,28 @@ const organizationPath = computed(() => `/organizations/${encodeURIComponent(Str
       >
         <Building2 class="h-6 w-6" aria-hidden="true" />
       </div>
-      <div
-        class="grid h-9 w-9 place-items-center rounded-full border border-zinc-200 text-zinc-400 transition-all duration-200 group-hover:border-brand-200 group-hover:bg-brand-50 group-hover:text-brand-600 dark:border-zinc-700 dark:text-zinc-500 dark:group-hover:border-brand-900 dark:group-hover:bg-brand-950/50 dark:group-hover:text-brand-400"
-        aria-hidden="true"
-      >
-        <ArrowUpRight class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-      </div>
+      <ArrowUpRight class="h-4 w-4 text-zinc-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 dark:text-zinc-500" aria-hidden="true" />
     </div>
 
     <div class="mt-6">
       <h2
-        :id="`organization-${id}`"
+        :id="`organization-${organizationId}`"
         class="truncate text-lg font-bold tracking-tight text-zinc-900 dark:text-white"
       >
-        {{ name }}
+        {{ displayName }}
       </h2>
-      <p class="mt-1 truncate text-sm text-zinc-500 dark:text-zinc-400">
-        {{ legalName || entityType || "company" }}
-      </p>
-      <div class="mt-4 h-1 w-10 rounded-full bg-brand-500 transition-all duration-200 group-hover:w-16" />
+      <p v-if="legalName && legalName !== displayName" class="mt-1 truncate text-sm text-zinc-500 dark:text-zinc-400">{{ legalName }}</p>
+      <p v-if="legalForm" class="mt-1 truncate text-xs text-zinc-400 dark:text-zinc-500">{{ legalForm }}</p>
+      <div v-if="address || createdAtLabel" class="mt-5 space-y-2 border-t border-zinc-100 pt-4 dark:border-zinc-800">
+        <p v-if="address" class="flex items-center gap-2 truncate text-xs text-zinc-500 dark:text-zinc-400">
+          <MapPin class="h-3.5 w-3.5 shrink-0 text-brand-500" aria-hidden="true" />
+          <span class="truncate">{{ address }}</span>
+        </p>
+        <p v-if="createdAtLabel" class="flex items-center gap-2 text-xs text-zinc-400 dark:text-zinc-500">
+          <CalendarDays class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          Créée le {{ createdAtLabel }}
+        </p>
+      </div>
     </div>
   </NuxtLink>
 </template>

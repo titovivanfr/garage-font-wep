@@ -1,23 +1,9 @@
 <script setup lang="ts">
 import { ArrowLeft, Mail, Send } from "@lucide/vue";
 import AppTextField from "~/shared/ui/AppTextField.vue";
-import { validateEmail } from "~/shared/lib/validation";
-const email = ref("");
-const submitted = ref(false);
-const sending = ref(false);
-const sent = ref(false);
-const emailError = computed(() => validateEmail(email.value, submitted.value));
-async function onSubmit() {
-  submitted.value = true;
-  if (emailError.value) return;
-  sending.value = true;
-  try {
-    await new Promise((resolve) => setTimeout(resolve, 600));
-    sent.value = true;
-  } finally {
-    sending.value = false;
-  }
-}
+import { useForgotPasswordForm } from "~/features/auth/model/useForgotPasswordForm";
+
+const { email, sending, sent, emailError, onSubmit } = useForgotPasswordForm();
 </script>
 <template>
   <div class="space-y-6">

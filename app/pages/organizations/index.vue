@@ -1,29 +1,14 @@
 <script setup lang="ts">
-import type { AuthSession } from "~/entities/auth/model/types";
+import { useRequireAuth } from "~/entities/auth/model/useRequireAuth";
+import { useOrganizations } from "~/entities/organization/model/useOrganizations";
 import OrganizationCard from "~/entities/organization/ui/OrganizationCard.vue";
 import PageHeading from "~/shared/ui/PageHeading.vue";
 import BurgerMenu from "~/widgets/navigation/ui/BurgerMenu.vue";
 import ThemeToggle from "~/shared/ui/ThemeToggle.vue";
 import MobileBottomNav from "~/widgets/navigation/ui/MobileBottomNav.vue";
 
-interface Organization {
-  id: string | number;
-  name: string;
-  entity_type?: string;
-  legal_name?: string | null;
-}
-
-const session = useState<AuthSession | null>("auth-session", () => null);
-const { data, error, pending } = await useFetch<Organization[] | { data: Organization[] }>(
-  "/api/organizations",
-  { credentials: "include" },
-);
-
-const organizations = computed(() => Array.isArray(data.value) ? data.value : data.value?.data ?? []);
-
-if (!session.value) {
-  await navigateTo("/login");
-}
+await useRequireAuth();
+const { organizations, title: organizationsTitle, error, pending } = useOrganizations();
 
 </script>
 
@@ -31,10 +16,10 @@ if (!session.value) {
   <main class="min-h-dvh bg-zinc-50 px-4 py-8 pb-24 dark:bg-zinc-950 sm:px-6 lg:px-10 lg:pb-8">
     <div class="mx-auto max-w-5xl">
       <header class="mb-8 flex items-start justify-between gap-4">
-        <PageHeading title="Mes organisations" />
+        <PageHeading :title="organizationsTitle" />
         <div class="flex items-center gap-2">
           <ThemeToggle />
-          <BurgerMenu />
+          <BurgerMenu :organization-title="organizationsTitle" />
         </div>
       </header>
 
@@ -43,10 +28,16 @@ if (!session.value) {
       <div v-else-if="organizations.length" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <OrganizationCard
           v-for="organization in organizations"
-          :id="organization.id"
+          :organization-id="organization.id"
           :key="organization.id"
-          :entity-type="organization.entity_type"
           :legal-name="organization.legal_name"
+          :trade-name="organization.trade_name"
+          :registered-address-line-1="organization.registered_address_line_1"
+          :registered-address-line-2="organization.registered_address_line_2"
+          :registered-postal-code="organization.registered_postal_code"
+          :registered-city="organization.registered_city"
+          :legal-form="organization.legal_form"
+          :created-at="organization.created_at"
           :name="organization.name"
         />
       </div>
